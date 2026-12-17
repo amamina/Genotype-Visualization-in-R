@@ -1,15 +1,15 @@
-A reproducible R workflow that loads a population-scale VCF data, applies variant quality filters, encodes genotypes as allele dosages, and visualizes haplotype structure (linkage disequilibrium) across individuals.
+A reproducible R workflow that loads a population-scale VCF of chr22 consisting of 2,504 samples, applies variant quality filters, encodes genotypes as allele dosages, and visualizes haplotype structure (linkage disequilibrium) across individuals.
 
 
 
 
-**Key words**:
+**Key words:**
 VCF parsing and filtering, allele-frequency–based QC, genotype encoding, minor-allele polarization, hierarchical clustering, ggplot2.
 
 
 
 
-**Objective**
+**Objective:**
 
 Genome-wide association studies (GWAS) rely on large genotype matrices stored in formats such as VCF. Before any association testing, the data must be inspected, filtered, and understood. This project is a first-pass that answer three questions:
 
@@ -56,37 +56,43 @@ VCF (chr22, 2,504 samples)
 
 
 
+
 **Methodology**:
 
 1. Load the VCF subset
-Purpose: The complete matrix (about 1 million variants × 2,504 samples) can exhaust RAM in R. Reading a defined block keeps the analysis tractable and allows the window size to be increased later.
-Method: vcfR::read.vcfR(path, nrows = 20000). Before loading, file.exists() was used to confirm the path.
+
+vcfR::read.vcfR(path, nrows = 20000). Before loading, file.exists() was used to confirm the path.
 Result: A vcfR object holding the first 20,000 variant records for all 2,504 samples.
+
+
+
 Step 2: Describe the callset
-Purpose: To check what the file contains before filtering: how variants are distributed along the chromosome, which variant classes are present, and what the allele-frequency distribution looks like.
-Method: Variant density histogram (100 kb bins), SNV vs. indel counts, and an allele-frequency spectrum (log-scaled y-axis).
+This step was proformed to check what the file contains before filtering: how variants are distributed along the chromosome, which variant classes are present, and what the allele-frequency distribution looks like.
+Variant density histogram (100 kb bins), SNV vs. indel counts, and an allele-frequency spectrum (log-scaled y-axis).
 Expected result: Most variants are rare, giving an L-shaped allele-frequency spectrum, which is the typical site-frequency spectrum in human populations. This is why a minor-allele-frequency (MAF) filter is applied before association testing.
 Outputs: figures/01_variant_density.png, figures/02_variant_types.png, figures/03_allele_frequency_spectrum.png.
 
 Step 3: Keep biallelic SNVs
-Purpose: Indels and multi-allelic sites need different encoding. Counting only allele "1" would mis-score a genotype such as 2|2 as zero. Restricting to biallelic SNVs makes the 0/1/2 dosage unambiguous.
+Indels and multi-allelic sites need different encoding. Counting only allele "1" would mis-score a genotype such as 2|2 as zero. Restricting to biallelic SNVs makes the 0/1/2 dosage unambiguous.
 Method: is.biallelic() combined with single-base REF and ALT alleles.
 Result: A cleaned set of biallelic SNVs.
+
+
+
 Step 4: Encode genotypes as allele dosage
-Purpose: Statistical methods need numbers. Dosage counts the copies of the alternate allele carried by each individual.
-Method: Each phased genotype (a|b) is converted to (a == 1) + (b == 1), giving 0 (homozygous reference), 1 (heterozygous), or 2 (homozygous alternate).
+Dosage counts the copies of the alternate allele carried by each individual.
+Each phased genotype (a|b) is converted to (a == 1) + (b == 1), giving 0 (homozygous reference), 1 (heterozygous), or 2 (homozygous alternate).
 Result: An integer matrix of variants × samples.
+
 Step 5: Polarize to the minor allele and filter by MAF
-Purpose: In the first heatmap, two rows were homozygous alternate in every displayed sample. This happens when the alternate allele is the major allele in the cohort (the reference sequence carries the minor allele). Such rows are valid variants but dominate the figure and make the dosage scale hard to interpret. Polarizing every variant so that dosage counts the minor allele gives a consistent scale. A MAF threshold also removes very rare variants that carry little LD information.
-Method: Compute alternate allele frequency from genotypes; where it exceeds 0.5, replace dosage with 2 − dosage; keep variants with MAF > 0.05.
-
-
-
-
+In the first heatmap, two rows were homozygous alternate in every displayed sample. This happens when the alternate allele is the major allele in the cohort (the reference sequence carries the minor allele). Such rows are valid variants but dominate the figure and make the dosage scale hard to interpret. Polarizing every variant so that dosage counts the minor allele gives a consistent scale. A MAF threshold also removes very rare variants that carry little LD information.
+Compute alternate allele frequency from genotypes; where it exceeds 0.5, replace dosage with 2 − dosage; keep variants with MAF > 0.05.
 Result: The fixed-alternate rows became low-frequency rows, and the dosage scale now consistently means "copies of the minor allele".
+
+
 Step 6: Cluster samples and visualize the genotype matrix
-Purpose: To make genotype structure visible. Neighbouring variants are inherited together (linkage disequilibrium), so individuals carrying the same haplotype share the same pattern across adjacent sites. Ordering samples by genotype similarity reveals these groups.
-Method: The first 100 filtered variants and 50 samples were selected, samples were ordered by hierarchical clustering (hclust on Euclidean distance between genotype vectors), and the matrix was drawn as a ggplot2 tile plot.
+Cluster samples will make genotype structure visible. Neighbouring variants are inherited together (linkage disequilibrium), so individuals carrying the same haplotype share the same pattern across adjacent sites. Ordering samples by genotype similarity reveals these groups.
+The first 100 filtered variants and 50 samples were selected, samples were ordered by hierarchical clustering (hclust on Euclidean distance between genotype vectors), and the matrix was drawn as a ggplot2 tile plot.
 Result:
 
 Genotype matrix
@@ -99,8 +105,9 @@ A few rows with many homozygous-minor samples are probably common variants with 
 
 
 Step 7 : Principal component analysis
-Purpose: To summarize genotype variation across all samples.
-Method: prcomp() on the dosage matrix; if the 1000 Genomes sample panel file is present, points are coloured by super-population.
+To summarize genotype variation across all samples.
+
+prcomp() on the dosage matrix; if the 1000 Genomes sample panel file is present, points are coloured by super-population.
 Caveat: PCA on a single short region is dominated by local LD, so it is not a substitute for genome-wide ancestry PCA, which uses LD-pruned variants from many chromosomes.
 Output: figures/05_pca.png.
 
