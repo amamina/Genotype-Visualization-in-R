@@ -99,7 +99,7 @@ Result: A vcfR object holding the first 20,000 variant records for all 2,504 sam
 
 
 
-Step 2: Describe the callset
+2. Describe the callset
 
 
 
@@ -113,7 +113,11 @@ Outputs: figures/01_variant_density.png, figures/02_variant_types.png, figures/0
 
 
 
-Step 3: Keep biallelic SNVs
+3. Keep biallelic SNVs
+
+
+
+
 Indels and multi-allelic sites need different encoding. Counting only allele "1" would mis-score a genotype such as 2|2 as zero. Restricting to biallelic SNVs makes the 0/1/2 dosage unambiguous.
 Method: is.biallelic() combined with single-base REF and ALT alleles.
 Result: A cleaned set of biallelic SNVs.
@@ -123,7 +127,12 @@ Result: A cleaned set of biallelic SNVs.
 
 
 
-Step 4: Encode genotypes as allele dosage
+4. Encode genotypes as allele dosage
+
+
+
+
+
 Dosage counts the copies of the alternate allele carried by each individual.
 Each phased genotype (a|b) is converted to (a == 1) + (b == 1), giving 0 (homozygous reference), 1 (heterozygous), or 2 (homozygous alternate).
 Result: An integer matrix of variants × samples.
@@ -133,7 +142,13 @@ Result: An integer matrix of variants × samples.
 
 
 
-Step 5: Polarize to the minor allele and filter by MAF
+5.Polarize to the minor allele and filter by MAF
+
+
+
+
+
+
 In the first heatmap, two rows were homozygous alternate in every displayed sample. This happens when the alternate allele is the major allele in the cohort (the reference sequence carries the minor allele). Such rows are valid variants but dominate the figure and make the dosage scale hard to interpret. Polarizing every variant so that dosage counts the minor allele gives a consistent scale. A MAF threshold also removes very rare variants that carry little LD information.
 Compute alternate allele frequency from genotypes; where it exceeds 0.5, replace dosage with 2 − dosage; keep variants with MAF > 0.05.
 Result: The fixed-alternate rows became low-frequency rows, and the dosage scale now consistently means "copies of the minor allele".
@@ -143,7 +158,12 @@ Result: The fixed-alternate rows became low-frequency rows, and the dosage scale
 
 
 
-Step 6: Cluster samples and visualize the genotype matrix
+6.Cluster samples and visualize the genotype matrix
+
+
+
+
+
 Cluster samples will make genotype structure visible. Neighbouring variants are inherited together (linkage disequilibrium), so individuals carrying the same haplotype share the same pattern across adjacent sites. Ordering samples by genotype similarity reveals these groups.
 The first 100 filtered variants and 50 samples were selected, samples were ordered by hierarchical clustering (hclust on Euclidean distance between genotype vectors), and the matrix was drawn as a ggplot2 tile plot.
 Result:
@@ -159,7 +179,13 @@ A few rows with many homozygous-minor samples are probably common variants with 
 
 
 
-Step 7 : Principal component analysis
+7.Principal component analysis
+
+
+
+
+
+
 To summarize genotype variation across all samples.
 
 prcomp() on the dosage matrix; if the 1000 Genomes sample panel file is present, points are coloured by super-population.
