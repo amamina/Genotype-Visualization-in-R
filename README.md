@@ -122,7 +122,7 @@ Expected result: Most variants are rare, giving an L-shaped allele-frequency spe
 
 
 
-# variant type SNP vs Indel
+variant type SNP vs Indel
 
 ```r
 
@@ -135,7 +135,7 @@ ggplot(fix, aes(type)) + geom_bar(fill = "darkorange") + labs(x = NULL, y = "Cou
   <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/SNP%20vs%20Indel.png" width="400">
 </div>
 
-# Allele frequency spectrum
+Allele frequency spectrum
 
 ```r
 
@@ -205,6 +205,9 @@ To color points by population, download the sample panel file from the same FTP 
 **Scientific outputs**
 
 The project is the foundation for the next stage: convert to PLINK 2, run standard QC and LD pruning, compute ancestry PCs, simulate a phenotype with known causal variants, and run a GWAS. Recovering the simulated causal variants would then validate the whole pipeline. That extension would turn this from an exploration project into a complete GWAS demonstration, which is a stronger portfolio piece.
+
+
+
 -------------------------------------------------------------------------------------------------------------------------------------------------
 
 
