@@ -68,7 +68,8 @@ Variants begin near 10.5 Mb because the short arm of chr22 is acrocentric and la
 
 
 
-VCF (chr22, 2,504 samples)
+
+**Methodology for VCF (chr22, 2,504 samples)***
 1. Load first N variants
 2. Describe the callset
 3. Keep biallelic SNVs
@@ -82,18 +83,35 @@ VCF (chr22, 2,504 samples)
 
 **Methodology**:
 
+
+
+
 1. Load the VCF subset
+
+
+
+
 
 vcfR::read.vcfR(path, nrows = 20000). Before loading, file.exists() was used to confirm the path.
 Result: A vcfR object holding the first 20,000 variant records for all 2,504 samples.
 
 
 
+
+
 Step 2: Describe the callset
+
+
+
+
 This step was proformed to check what the file contains before filtering: how variants are distributed along the chromosome, which variant classes are present, and what the allele-frequency distribution looks like.
 Variant density histogram (100 kb bins), SNV vs. indel counts, and an allele-frequency spectrum (log-scaled y-axis).
 Expected result: Most variants are rare, giving an L-shaped allele-frequency spectrum, which is the typical site-frequency spectrum in human populations. This is why a minor-allele-frequency (MAF) filter is applied before association testing.
 Outputs: figures/01_variant_density.png, figures/02_variant_types.png, figures/03_allele_frequency_spectrum.png.
+
+
+
+
 
 Step 3: Keep biallelic SNVs
 Indels and multi-allelic sites need different encoding. Counting only allele "1" would mis-score a genotype such as 2|2 as zero. Restricting to biallelic SNVs makes the 0/1/2 dosage unambiguous.
@@ -102,15 +120,27 @@ Result: A cleaned set of biallelic SNVs.
 
 
 
+
+
+
 Step 4: Encode genotypes as allele dosage
 Dosage counts the copies of the alternate allele carried by each individual.
 Each phased genotype (a|b) is converted to (a == 1) + (b == 1), giving 0 (homozygous reference), 1 (heterozygous), or 2 (homozygous alternate).
 Result: An integer matrix of variants × samples.
 
+
+
+
+
+
 Step 5: Polarize to the minor allele and filter by MAF
 In the first heatmap, two rows were homozygous alternate in every displayed sample. This happens when the alternate allele is the major allele in the cohort (the reference sequence carries the minor allele). Such rows are valid variants but dominate the figure and make the dosage scale hard to interpret. Polarizing every variant so that dosage counts the minor allele gives a consistent scale. A MAF threshold also removes very rare variants that carry little LD information.
 Compute alternate allele frequency from genotypes; where it exceeds 0.5, replace dosage with 2 − dosage; keep variants with MAF > 0.05.
 Result: The fixed-alternate rows became low-frequency rows, and the dosage scale now consistently means "copies of the minor allele".
+
+
+
+
 
 
 Step 6: Cluster samples and visualize the genotype matrix
@@ -123,6 +153,8 @@ Genotype matrix
 Positions run top to bottom in genomic order across about 10.53 to 10.68 Mb (about 150 kb).
 A cluster of samples on the right shares blocks of minor alleles across roughly 10.64 to 10.68 Mb, with homozygous-minor cells (dark) adjacent to heterozygous cells (light blue). This pattern is consistent with a shared haplotype, where carriers of one copy are heterozygous and carriers of two copies are homozygous.
 A few rows with many homozygous-minor samples are probably common variants with MAF near 0.5; their allele frequencies should be confirmed from maf before drawing conclusions.
+
+
 
 
 
