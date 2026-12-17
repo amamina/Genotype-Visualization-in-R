@@ -142,7 +142,7 @@ Result: An integer matrix of variants × samples.
 
 
 
-5.Polarize to the minor allele and filter by MAF
+5. Polarize to the minor allele and filter by MAF
 
 
 
@@ -158,7 +158,7 @@ Result: The fixed-alternate rows became low-frequency rows, and the dosage scale
 
 
 
-6.Cluster samples and visualize the genotype matrix
+6. Cluster samples and visualize the genotype matrix
 
 
 
@@ -179,7 +179,7 @@ A few rows with many homozygous-minor samples are probably common variants with 
 
 
 
-7.Principal component analysis
+7. Principal component analysis
 
 
 
