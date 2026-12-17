@@ -1,4 +1,4 @@
-A reproducible R workflow that loads a population-scale VCF of chr22 consisting of 2,504 samples, applies variant quality filters, encodes genotypes as allele dosages, and visualizes haplotype structure (linkage disequilibrium) across individuals.
+A reproducible R workflow that loads a population-scale VCF data of chr22 consisting of 2,504 samples, applies variant quality filters, encodes genotypes as allele dosages, and visualizes haplotype structure (linkage disequilibrium) across individuals.
 
 
 
