@@ -25,33 +25,33 @@ Can genotype structure, specifically linkage disequilibrium (LD) and shared hapl
 
 
 
--Resource	1000 Genomes Project, Phase 3 (open access)
+-Resource:	1000 Genomes Project, Phase 3 (open access)
 
 
 
 
 
-File	ALL.chr22.shapeit2_integrated_snvindels_v2a_27022019.GRCh38.phased.vcf.gz https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000_genomes_project/release/20190312_biallelic_SNV_and_INDEL/ 
+File:	ALL.chr22.shapeit2_integrated_snvindels_v2a_27022019.GRCh38.phased.vcf.gz https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000_genomes_project/release/20190312_biallelic_SNV_and_INDEL/ 
 
 
 
 
-**Samples	2,504 individuals from 26 populations**
+**Samples:	2,504 individuals from 26 populations**
 
 
 
 
-**Reference build GRCh38 Genotypes**
+**Reference: GRCh38**
 
 
 
 
-Genotypes	Phased, SNVs and indels
+Genotypes: SNVs and indels
 
 
 
 
-Source	https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/
+Source:	https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/
 
 
 
@@ -60,12 +60,6 @@ Source	https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/
 Chromosome 22 is the second-smallest human autosome (about 51 Mb, roughly 1.5% of the genome), it provides a **manageable size**. A full phased chromosome contains on the order of one million variants across 2,504 samples. Chromosome 22 fits in the memory of a standard laptop; larger chromosomes (e.g., chr1) are about five times bigger.
 It gives **identical structure**. The file format, annotation fields, and phasing are the same for every chromosome, so a workflow developed on chr22 scales to the others by changing the input path.
 Smaller data shorten each debug cycle while the pipeline is being built.
-
-
-
-
-Variants begin near 10.5 Mb because the short arm of chr22 is acrocentric and largely not callable.
-
 
 
 
@@ -87,112 +81,135 @@ Variants begin near 10.5 Mb because the short arm of chr22 is acrocentric and la
 
 
 
-1. Load the VCF subset
+1. VCF subset loading
+```r
 
+install.packages(c("vcfR", "ggplot2"))   # once
+library(vcfR)
+library(ggplot2)
 
+vcf <- read.vcfR(f, nrows = 20000)   
+vcf                                   
+head(getFIX(vcf))                     
+queryMETA(vcf, element = "INFO")
+   
+```
 
-
-
-vcfR::read.vcfR(path, nrows = 20000). Before loading, file.exists() was used to confirm the path.
-Result: A vcfR object holding the first 20,000 variant records for all 2,504 samples.
-
+Before loading, file.exists() was used to confirm the path.
+A vcfR object holding the first 20,000 variant records for all 2,504 samples. Complete matrix would contain about 1 million variants that can exhaust RAM in R. 
 
 
 
 
 2. Describe the callset
+```r
 
+fix <- as.data.frame(getFIX(vcf), stringsAsFactors = FALSE)
+fix$POS <- as.numeric(fix$POS)
 
+ggplot(fix, aes(POS / 1e6)) +
+  geom_histogram(binwidth = 0.1, fill = "steelblue") +
+  labs(x = "Position on chr22 (Mb)", y = "Variants per 100 kb")
 
-
-This step was proformed to check what the file contains before filtering: how variants are distributed along the chromosome, which variant classes are present, and what the allele-frequency distribution looks like.
+```
+This step was proformed to check how variants are distributed along the chromosome, which variant classes are present, and what the allele-frequency distribution looks like. 
 Variant density histogram (100 kb bins), SNV vs. indel counts, and an allele-frequency spectrum (log-scaled y-axis).
 Expected result: Most variants are rare, giving an L-shaped allele-frequency spectrum, which is the typical site-frequency spectrum in human populations. This is why a minor-allele-frequency (MAF) filter is applied before association testing.
-Outputs: figures/01_variant_density.png, figures/02_variant_types.png, figures/03_allele_frequency_spectrum.png.
+
+<div align="center">
+  <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/Histogram%201.png" width="400">
+</div>
 
 
 
+# variant type SNP vs Indel
 
+```r
 
-3. Keep biallelic SNVs
+fix$type <- ifelse(nchar(fix$REF) == 1 & nchar(fix$ALT) == 1, "SNV", "Indel / other")
+ggplot(fix, aes(type)) + geom_bar(fill = "darkorange") + labs(x = NULL, y = "Count")
 
+```
 
+<div align="center">
+  <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/SNP%20vs%20Indel.png" width="400">
+</div>
 
+# Allele frequency spectrum
 
-Indels and multi-allelic sites need different encoding. Counting only allele "1" would mis-score a genotype such as 2|2 as zero. Restricting to biallelic SNVs makes the 0/1/2 dosage unambiguous.
-Method: is.biallelic() combined with single-base REF and ALT alleles.
-Result: A cleaned set of biallelic SNVs.
+```r
 
+af <- extract.info(vcf, element = "AF")
+af <- as.numeric(sapply(strsplit(af, ","), `[`, 1))   # first ALT allele if multi-allelic
+ggplot(data.frame(af), aes(af)) +
+  geom_histogram(bins = 50, fill = "seagreen") +
+  scale_y_log10() +
+  labs(x = "Alternate allele frequency", y = "Variants (log10)")
 
+```
+Most variants are rare, giving an L-shaped allele-frequency spectrum, which is the typical site-frequency spectrum in human populations. This is why a minor-allele-frequency (MAF) filter is applied before association testing
 
+<div align="center">
+  <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/allele_frequency.png" width="400">
+</div>
 
+3. Genotype heatmap (variants × samples)
+   
+```r
 
+# keep biallelic SNVs only
+keep_v <- is.biallelic(vcf) & nchar(getREF(vcf)) == 1 & nchar(getALT(vcf)) == 1
+vcf2   <- vcf[keep_v, ]
 
-4. Encode genotypes as allele dosage
+gt  <- extract.gt(vcf2)
+dos <- matrix(as.integer(substr(gt, 1, 1) == "1") + as.integer(substr(gt, 3, 3) == "1"),
+              nrow = nrow(gt), dimnames = dimnames(gt))
 
+# alternate allele frequency and MAF filter (removes fixed-alt sites like your bottom row)
+af  <- rowMeans(dos, na.rm = TRUE) / 2
+dos <- dos[af > 0.01 & af < 0.99, ]
 
+# set readable row names (position only)
+rownames(dos) <- sub("^22_(\\d+)_.*", "\\1", rownames(dos))
 
+# plot with correct orientation
+heatmap(dos[1:100, 1:50], Rowv = NA, Colv = NA, revC = TRUE, scale = "none",
+        col = c("white", "skyblue", "navy"),
+        main = "Alt-allele dosage (100 variants × 50 samples)")
+legend("topright", legend = c("0", "1", "2"), fill = c("white", "skyblue", "navy"),
+       title = "Dosage", cex = 0.8)
 
-
-Dosage counts the copies of the alternate allele carried by each individual.
+```
 Each phased genotype (a|b) is converted to (a == 1) + (b == 1), giving 0 (homozygous reference), 1 (heterozygous), or 2 (homozygous alternate).
 Result: An integer matrix of variants × samples.
 
+Indels and multi-allelic sites need different encoding. Counting only allele "1" would mis-score a genotype such as 2|2 as zero. Restricting to biallelic SNVs makes the 0/1/2 dosage unambiguous. is.biallelic() combined with single-base REF and ALT alleles.
+Result: A cleaned set of biallelic SNVs.
+
+<div align="center">
+  <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/heatmap%202.png" width="400">
+</div>
 
 
+4. Population Structure (PCA)
+
+```r
+
+keep <- rowMeans(dos, na.rm = TRUE) / 2 > 0.05 & rowMeans(dos, na.rm = TRUE) / 2 < 0.95
+pca  <- prcomp(t(dos[keep, ]), scale. = TRUE)
+plot(pca$x[, 1], pca$x[, 2], xlab = "PC1", ylab = "PC2", pch = 16, cex = 0.6)
+
+```
+To color points by population, download the sample panel file from the same FTP site (integrated_call_samples_v3.20130502.ALL.panel), match it to colnames(dos). 
+
+**Scientific outputs**
+
+The project is the foundation for the next stage: convert to PLINK 2, run standard QC and LD pruning, compute ancestry PCs, simulate a phenotype with known causal variants, and run a GWAS. Recovering the simulated causal variants would then validate the whole pipeline. That extension would turn this from an exploration project into a complete GWAS demonstration, which is a stronger portfolio piece.
+-------------------------------------------------------------------------------------------------------------------------------------------------
 
 
-
-5. Polarize to the minor allele and filter by MAF
-
-
-
-
-
-
-In the first heatmap, two rows were homozygous alternate in every displayed sample. This happens when the alternate allele is the major allele in the cohort (the reference sequence carries the minor allele). Such rows are valid variants but dominate the figure and make the dosage scale hard to interpret. Polarizing every variant so that dosage counts the minor allele gives a consistent scale. A MAF threshold also removes very rare variants that carry little LD information.
-Compute alternate allele frequency from genotypes; where it exceeds 0.5, replace dosage with 2 − dosage; keep variants with MAF > 0.05.
-Result: The fixed-alternate rows became low-frequency rows, and the dosage scale now consistently means "copies of the minor allele".
-
-
-
-
-
-
-6. Cluster samples and visualize the genotype matrix
-
-
-
-
-
-Cluster samples will make genotype structure visible. Neighbouring variants are inherited together (linkage disequilibrium), so individuals carrying the same haplotype share the same pattern across adjacent sites. Ordering samples by genotype similarity reveals these groups.
-The first 100 filtered variants and 50 samples were selected, samples were ordered by hierarchical clustering (hclust on Euclidean distance between genotype vectors), and the matrix was drawn as a ggplot2 tile plot.
-Result:
-
-Genotype matrix
-
-Positions run top to bottom in genomic order across about 10.53 to 10.68 Mb (about 150 kb).
-A cluster of samples on the right shares blocks of minor alleles across roughly 10.64 to 10.68 Mb, with homozygous-minor cells (dark) adjacent to heterozygous cells (light blue). This pattern is consistent with a shared haplotype, where carriers of one copy are heterozygous and carriers of two copies are homozygous.
-A few rows with many homozygous-minor samples are probably common variants with MAF near 0.5; their allele frequencies should be confirmed from maf before drawing conclusions.
-
-
-
-
-
-
-7. Principal component analysis
-
-
-
-
-
-
-To summarize genotype variation across all samples.
-
-prcomp() on the dosage matrix; if the 1000 Genomes sample panel file is present, points are coloured by super-population.
-Caveat: PCA on a single short region is dominated by local LD, so it is not a substitute for genome-wide ancestry PCA, which uses LD-pruned variants from many chromosomes.
-Output: figures/05_pca.png.
-
+***Author:
+Amina Ayub***
 
 
 
