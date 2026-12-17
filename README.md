@@ -187,7 +187,7 @@ Indels and multi-allelic sites need different encoding. Counting only allele "1"
 Result: A cleaned set of biallelic SNVs.
 
 <div align="center">
-  <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/heatmap%202.png" width="400">
+  <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/heatmap%202.png" width="800">
 </div>
 
 
