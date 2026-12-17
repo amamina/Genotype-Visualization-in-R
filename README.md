@@ -19,12 +19,37 @@ Can genotype structure, specifically linkage disequilibrium (LD) and shared hapl
 
 
 
+
 **Data Description**
-Resource	1000 Genomes Project, Phase 3 (open access)
+
+
+
+
+-Resource	1000 Genomes Project, Phase 3 (open access)
+
+
+
+
 File	ALL.chr22.shapeit2_integrated_snvindels_v2a_27022019.GRCh38.phased.vcf.gz
+
+
+
+
 **Samples	2,504 individuals from 26 populations**
+
+
+
+
 **Reference build GRCh38 Genotypes**
+
+
+
+
 Genotypes	Phased, SNVs and indels
+
+
+
+
 Source	https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/
 
 
