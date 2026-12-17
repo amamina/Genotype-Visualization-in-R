@@ -1,4 +1,4 @@
-A reproducible R workflow that loads a phased population-scale VCF, applies variant quality filters, encodes genotypes as allele dosages, and visualizes haplotype structure (linkage disequilibrium) across individuals.
+A reproducible R workflow that loads a population-scale VCF data, applies variant quality filters, encodes genotypes as allele dosages, and visualizes haplotype structure (linkage disequilibrium) across individuals.
 
 
 
@@ -11,7 +11,7 @@ VCF parsing and filtering, allele-frequency–based QC, genotype encoding, minor
 
 **Objective**
 
-Genome-wide association studies (GWAS) rely on large genotype matrices stored in formats such as VCF. Before any association testing, the data must be inspected, filtered, and understood. This project is a first-pass exploration of such data to answer three questions:
+Genome-wide association studies (GWAS) rely on large genotype matrices stored in formats such as VCF. Before any association testing, the data must be inspected, filtered, and understood. This project is a first-pass that answer three questions:
 
 What does a population-scale VCF contain (variant types, density, allele-frequency distribution)?
 How should raw genotype calls be encoded and filtered for downstream analysis?
@@ -24,16 +24,18 @@ Can genotype structure, specifically linkage disequilibrium (LD) and shared hapl
 Item	Description
 Resource	1000 Genomes Project, Phase 3 (open access)
 File	ALL.chr22.shapeit2_integrated_snvindels_v2a_27022019.GRCh38.phased.vcf.gz
-Samples	2,504 individuals from 26 populations
-Reference build	GRCh38
-Genotypes	Phased (0|1 notation), SNVs and indels
+**Samples	2,504 individuals from 26 populations**
+**Reference build GRCh38 Genotypes**
+Genotypes	Phased, SNVs and indels
 Source	https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/
 
-Chromosome 22 is the second-smallest human autosome (about 51 Mb, roughly 1.5% of the genome). It was chosen for practical reasons:
 
-Manageable size. A full phased chromosome contains on the order of one million variants across 2,504 samples. Chromosome 22 fits in the memory of a standard laptop; larger chromosomes (e.g., chr1) are about five times bigger.
-Identical structure. The file format, annotation fields, and phasing are the same for every chromosome, so a workflow developed on chr22 scales to the others by changing the input path.
-Fast iteration. Smaller data shorten each debug cycle while the pipeline is being built.
+
+**Chromosome 22 was choosen for following reasons**:
+
+Chromosome 22 is the second-smallest human autosome (about 51 Mb, roughly 1.5% of the genome), it provides a **manageable size**. A full phased chromosome contains on the order of one million variants across 2,504 samples. Chromosome 22 fits in the memory of a standard laptop; larger chromosomes (e.g., chr1) are about five times bigger.
+It gives **identical structure**. The file format, annotation fields, and phasing are the same for every chromosome, so a workflow developed on chr22 scales to the others by changing the input path.
+Smaller data shorten each debug cycle while the pipeline is being built.
 
 
 
@@ -44,19 +46,21 @@ Variants begin near 10.5 Mb because the short arm of chr22 is acrocentric and la
 
 
 VCF (chr22, 2,504 samples)
-   │
-   ▼
-1. Load first N variants ──► 2. Describe the callset ──► 3. Keep biallelic SNVs
-                                                              │
-                                                              ▼
-              6. Cluster samples & plot  ◄── 5. Polarize to minor allele + MAF filter ◄── 4. Encode dosage (0/1/2)
+1. Load first N variants
+2. Describe the callset
+3. Keep biallelic SNVs
+4. Encode dosage (0/1/2)
+5. Polarize to minor allele + MAF filter
+6. Cluster samples & plot
 
 
 
-Methods, purpose, and results by step
-Step 1: Load the VCF subset
+
+**Methodology**:
+
+1. Load the VCF subset
 Purpose: The complete matrix (about 1 million variants × 2,504 samples) can exhaust RAM in R. Reading a defined block keeps the analysis tractable and allows the window size to be increased later.
-Method: vcfR::read.vcfR(path, nrows = 20000). Before loading, file.exists() was used to confirm the path (this caught an earlier path error).
+Method: vcfR::read.vcfR(path, nrows = 20000). Before loading, file.exists() was used to confirm the path.
 Result: A vcfR object holding the first 20,000 variant records for all 2,504 samples.
 Step 2: Describe the callset
 Purpose: To check what the file contains before filtering: how variants are distributed along the chromosome, which variant classes are present, and what the allele-frequency distribution looks like.
