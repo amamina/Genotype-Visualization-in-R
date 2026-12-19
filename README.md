@@ -81,13 +81,17 @@ Smaller data shorten each debug cycle while the pipeline is being built.
 
 
 
-1. VCF subset loading
+1. VCF data loading
 ```r
 
 install.packages(c("vcfR", "ggplot2"))   # once
 library(vcfR)
 library(ggplot2)
 
+f <- "Path/ALL.chr22.shapeit2_integrated_snvindels_v2a_27022019.GRCh38.phased.vcf.gz"
+file.exists(f)   # should return TRUE; if FALSE, the path or filename is wrong
+
+vcf <- read.vcfR(f, nrows = 20000)   # first 20,000 variants
 vcf <- read.vcfR(f, nrows = 20000)   
 vcf                                   
 head(getFIX(vcf))                     
