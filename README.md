@@ -84,7 +84,7 @@ Smaller data shorten each debug cycle while the pipeline is being built.
 1. VCF data loading
 ```r
 
-install.packages(c("vcfR", "ggplot2"))   # once
+install.packages(c("vcfR", "ggplot2"))  
 library(vcfR)
 library(ggplot2)
 
