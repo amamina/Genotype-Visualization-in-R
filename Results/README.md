@@ -155,4 +155,9 @@ A small rise near 1.0 (about 25 variants). At these sites nearly everyone carrie
 
 The excess of rare variants is characteristic of human populations. Peaks at intermediate frequencies may reflect groups of variants on shared haplotypes, in line with the strong local linkage disequilibrium seen in the genotype matrix, although this was not tested directly.
 
+Genotypes of the biallelic SNVs were encoded as alternate-allele dosage (0, 1 or 2). After restricting to variants with an alternate allele frequency between 0.01 and 0.99, 5,516 variants remained. A genotype matrix of the first 100 of these variants ([start]–[end] Mb) in 50 individuals is shown in Figure 4a. Most genotypes were homozygous reference (86.7%), with 7.8% heterozygous and 5.5% homozygous alternate; 13.3% of genotypes carried at least one alternate allele. Genotypes were not randomly distributed: several individuals carried homozygous alternate genotypes at consecutive variants, producing vertical blocks of shared alleles, consistent with shared haplotypes and linkage disequilibrium. One variant (chr22:10,526,445) was homozygous alternate in all 50 displayed individuals, with a cohort-wide alternate allele frequency of 0.971, indicating that the alternate allele was the major allele at this site. [If the check above confirms a second row: "A second variant (chr22:[position]) was homozygous alternate in [49] of 50 individuals."] Because such sites dominated the display, genotypes were polarized to the minor allele and filtered at MAF > 0.05 in subsequent analyses.
+
+<div align="center">
+  <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/heatmap%202.png" width="400">
+</div>
 
