@@ -154,7 +154,7 @@ ggplot(data.frame(af), aes(af)) +
 Most variants are rare, giving an L-shaped allele-frequency spectrum, which is the typical site-frequency spectrum in human populations. This is why a minor-allele-frequency (MAF) filter is applied before association testing
 
 <div align="center">
-  <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/allele_frequency.png" width="400">
+  <img src="https://github.com/amamina/Genotype-Visualization-in-R/blob/main/Results/alternate%20MAF.png" width="400">
 </div>
 
 3. Genotype heatmap (variants × samples)
