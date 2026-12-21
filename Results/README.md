@@ -120,7 +120,8 @@ Most variants are rare, giving an L-shaped allele-frequency spectrum, which is t
 
 summary(d$n[d$n > 0])   
 
-   Min.  |1st Qu. | Median   | Mean  |3rd Qu.  |  Max. 
+
+    Min.  |1st Qu. | Median   | Mean  |3rd Qu.  |  Max. 
    
     1.0  | 62.0   |180.5     | 555.6 | 484.0   | 3632.0 
     
