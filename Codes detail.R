@@ -1,15 +1,15 @@
 # Exploring the 1000 Genomes chr22 VCF in R
 # Data: ALL.chr22 phased VCF, GRCh38, 2504 samples
-# Run the code step by step in RStudio (Ctrl + Enter)
+# Step by step codes executed in RStudio  
 
-install.packages(c("vcfR", "ggplot2", "reshape2"))   # only needed once
+install.packages(c("vcfR", "ggplot2", "reshape2"))   
 library(vcfR)
 library(ggplot2)
 library(reshape2)
 
 
 # ---------- 1. Load the data ----------
-# the full file is too big for R, so I only read the first 20000 variants
+
 f <- "data/ALL.chr22.shapeit2_integrated_snvindels_v2a_27022019.GRCh38.phased.vcf.gz"
 file.exists(f)     # should be TRUE
 
@@ -139,7 +139,7 @@ ggplot(df, aes(Sample, Variant, fill = Dosage)) +
         axis.ticks.x = element_blank())
 
 
-# ---------- 8. PCA ----------
+# ---------- 8. PCA (Additional step, not executed in this project)----------
 pca <- prcomp(t(dos_m), scale. = TRUE)
 var_expl <- round(100 * pca$sdev^2 / sum(pca$sdev^2), 1)
 var_expl[1:2]
