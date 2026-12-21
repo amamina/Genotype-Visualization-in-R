@@ -1,7 +1,7 @@
 vcfR object holding the first 20,000 variant records showed following attributes:
 
 
-File attributes:
+**File attributes:**
   meta lines: 19
   header_line: 20
   variant count: 20000
@@ -17,7 +17,7 @@ Character matrix gt created.
   row_num: 0
 Processed variant: 20000
 All variants processed
->                                # summary: samples, variants
+>                               
 > head(getFIX(vcf))                     # CHROM, POS, ID, REF, ALT, QUAL, FILTER, INFO
      CHROM POS        ID REF ALT QUAL FILTER
 [1,] "22"  "10516173" NA "A" "G" NA   "PASS"
