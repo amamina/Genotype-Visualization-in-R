@@ -39,12 +39,12 @@ File:	ALL.chr22.shapeit2_integrated_snvindels_v2a_27022019.GRCh38.phased.vcf.gz 
 
 
 
-**Samples:	2,504 individuals from 26 populations**
+Samples:	**2,504 individuals from 26 populations**
 
 
 
 
-**Reference: GRCh38**
+Reference: **GRCh38**
 
 
 
