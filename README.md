@@ -3,8 +3,11 @@ A reproducible R workflow that loads a population-scale VCF data of chr22 consis
 
 
 
+
 **Key words:**
+
 VCF parsing and filtering, allele-frequency–based QC, genotype encoding, minor-allele polarization, hierarchical clustering, ggplot2.
+
 
 
 
